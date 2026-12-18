@@ -525,7 +525,7 @@ class Agent:
         print(f"  {config.AGENT_NAME} ready.")
         print("  Type a message and press Enter.")
         print("  Commands: /info, /memory, /clear, /tools, /help, /cron, /model, /exit, /wdt, /wifi,")
-        print("            /skills, /skill_read <name>")
+        print("            /tts, /skills, /skill_read <name>")
         print("  Press CTRL-C to break program")
         print("=" * 90)
         self.running = True
@@ -755,6 +755,7 @@ class Agent:
                     pass
                 self._tts = None
             print("[tts] enabled — the next reply will be spoken")
+            return "[tts] enabled — the next reply will be spoken"
         elif arg in ("off", "0", "disable", "disabled"):
             self.tts_enabled = False
             if self._tts is not None:
@@ -764,12 +765,16 @@ class Agent:
                     pass
                 self._tts = None
             print("[tts] disabled — replies will be text-only")
+            return "[tts] disabled — replies will be text-only"
         elif arg in ("status", ""):
             print("[tts] enabled:", self.tts_enabled,
                   "| initialized:", self._tts is not None,
                   "| unavailable/failed:", self._tts_failed)
+            response = '[tts] enabled: ' + str(self.tts_enabled) + ' | initialized: ' + str(self._tts) + ' | unavailable/failed: '+str(self._tts_failed)
+            return response
         else:
             print("Usage: /tts on|off|status")
+            return "Usage: /tts on|off|status"
 
     def _process_serial_input(self, user_input):
         """Process a completed serial CLI command."""
@@ -1030,6 +1035,7 @@ class Agent:
                         "  /wdt   - show WDT status and watchdog reset log\n"
                         "  /model  - show LLM provider and model\n"
                         "  /wifi   - check/reconnect WiFi\n"
+                        "  /tts on|off|status - speak serial replies (default on)\n"
                         "  /help   - show this help\n"
                         "Or send a question/request and I'll process it."
                     )
@@ -1117,6 +1123,8 @@ class Agent:
                 elif text == "/wifi":
                     ok = self.ensure_wifi()
                     reply = "[wifi] " + ("connected" if ok else "disconnected/reconnecting")
+                elif text == "/tts" or text.startswith("/tts "):
+                    reply = self._tts_toggle(text[5:].strip())
                 elif text == "/memory":
                     snippets = self.memory.search(text, max_results=10)
                     reply = "\n".join(f"- {s[:100]}" for s in snippets) if snippets else "(memory empty)"

@@ -271,13 +271,6 @@ def show_message(title, body):
 # ---------------------------------------------------------------------------
 # Boot splash
 # ---------------------------------------------------------------------------
-_SPLASH_FRAMES = [
-    "Pico2WClaw",
-    " Booting",
-    "  Booting.",
-    "   Booting..",
-    "    Booting...",
-]
 
 def boot_splash():
     _init_buzzer()
