@@ -262,6 +262,7 @@ This is an issue to look into. Otherwise Pico2WClaw software stack is deemed sta
 - 17th Nov 2026: Fixed and tested the /exit bug.
 - 24th Nov 2026: Released the Pico2WClaw to Public access!
 - 15th Dec 2026: Ported Pico2WClaw to an ESP32 S3 Super Mini. Quite an easy port only need to remap oled, dht11, on-board led & buzzer to different GPIOs.
+- 17th Dec 2026: Successfully implemented the DeepSeek TTS on boot and LLM response for both serial cli and Telegram bot.
 
 ## :plate_with_cutlery: Incomplete Todo Tasks
 - [X] Add Skills file capability like other Agentic Agent, such as PicoClaw, Hermes, OpenClaw, etc
