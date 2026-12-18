@@ -1,7 +1,24 @@
-"""
-boot2.py — Boot script for Pico2WClaw on the ESP32-S3 Super Mini.
-Runs on power-up / reset. Connects to WiFi and starts the agent serial loop.
-"""
+#######################################################################################
+# Python program for tiny MicroPython based Autonomous AI Agent in ESP32 S3 Super Mini
+#
+# Copyright (c) 2026 Bernard Chan
+# chanlhock@gmail.com
+#
+# Date           Author          Notes
+# 24/11/2026     Bernard Chan    Initial release
+# 15/12/2026     Bernard Chan    Ported from RPi Pico 2 W to ESP32 S3 Super Mini
+#
+# Description: Boot script for Pico2WClaw on the ESP32-S3 Super Mini.
+#              Runs on power-up / reset. Connects to WiFi and starts
+#              the agent serial loop.
+#
+# boot2.py is licensed under the GNU General Public License v3.0
+# Permissions of this strong copyleft license are conditioned on making
+# available complete source code of licensed works and modifications,
+# which include larger works using a licensed work, under the same
+# license. Copyright and license notices must be preserved. Contributors
+# provide an express grant of patent rights.
+#########################################################################################
 
 import os
 import time
@@ -148,7 +165,7 @@ def main():
             print("[boot] time synced via NTP")
         except Exception as e:
             print("[boot] NTP skipped:", e)
-        speak_boot("Booting up",1)
+        speak_boot("系统起动啦",1)   # Booting up
     boot_splash()
     
     # Log a WDT reset if this boot was caused by the watchdog
@@ -200,7 +217,7 @@ def main():
             except Exception as e2:
                 print("[boot] Telegram poller failed:", e2)
                 
-    speak_boot("Agent is ready for command",3)
+    speak_boot("主人你好，我是小飞虾",3)  # Agent is ready for command
     agent.serial_loop()
     agent.stop()
     # Wait briefly for the Telegram worker thread to actually exit.

@@ -16,8 +16,8 @@ This is a heavily trimmed-down port of the Pico2WClaw/OpenClaw concept:
 | File | Role |
 |---|---|
 | `boot2.py` | Entry point — WiFi, NTP, WDT init, starts agent + Telegram thread |
-| `agent.py` | Agent loop — LLM call, tool execution, memory, skills, serial TTS |
-| `deepseek_tts.py` | Optional serial TTS client — DeepSeek `/v1/tools/tts` to I2S/MAX98357A; imported lazily so text-only mode needs no audio |
+| `agent.py` | Agent loop — LLM call, tool execution, memory, skills, TTS (serial CLI + Telegram) |
+| `deepseek_tts.py` | Optional TTS client — DeepSeek `/v1/tools/tts` to I2S/MAX98357A; imported lazily so text-only mode needs no audio |
 | `tools.py` | Tool registry: GPIO, ADC, PWM, I2C, exec, info, LED blink, buzzer, DHT11 |
 | `pico_memory.py` | File-backed keyword memory store (default: `/memory/`) — TF-IDF scoring, improved from `N/(1+df)` to `log(N/(1+df))` with sublinear `1+log(tf)` |
 | `pico_cron.py` | Interval cron scheduler — GPIO/ADC/DHT monitoring + Telegram status (persisted in `/cron/jobs.txt`) |
@@ -101,15 +101,16 @@ Example Telegram/serial prompts:
 - `Stop blinking`
 - `Toggle the LED once`
 
-## Serial CLI TTS
+## TTS (serial CLI and Telegram)
 
-Serial input can speak the final LLM answer with the MAX98357A amplifier (the same I2S path used by `test3.py`). Telegram replies stay text-only.
+Serial input can speak the final LLM answer with the MAX98357A amplifier (the same I2S path used by `test3.py`). Telegram replies are spoken on the same device when TTS is enabled.
 
 - Hardware: MAX98357A on GPIO5/6/7 — LRC=GPIO5, BCLK=GPIO6, DIN=GPIO7 — powered and wired to a speaker. If the board has no audio hardware, set `TTS_ENABLED = False`.
-- Config in `config.py`: `TTS_ENABLED`, `TTS_VOICE` (default `"stella"`), `TTS_MAX_CHARS` (default `2000`), `TTS_TIMEOUT` (default `20` seconds).
-- Text is always printed to serial first; speech is best-effort. If the module is missing, the network fails, or playback fails, the reply remains text-only and TTS disables itself for that session. Playback is blocking, so the serial prompt returns when speech finishes; any further serial input is buffered until then.
+- Config in `config.py`: `TTS_ENABLED`, `TTS_VOICE` (default `"tide"`), `TTS_MAX_CHARS` (default `2000`), `TTS_TIMEOUT` (default `20` seconds).
+- Text is always printed to serial first; speech is best-effort. If the module is missing, the network fails, or playback fails, the reply remains text-only and TTS stays failed until `/tts on`. Playback is blocking, so the serial prompt returns when speech finishes; any further serial input is buffered until then.
+- Telegram: when TTS is enabled, the final LLM reply sent to Telegram is also played on the same MAX98357A after `sendMessage` succeeds. No `sendVoice`/`sendAudio`/MP3 upload is used; the audio is generated and played on-device. Commands and status replies are not spoken. If a serial reply is already playing, the Telegram reply waits for the speaker lock; if playback fails, the Telegram reply stays text-only.
 - `/tts on|off|status` — enable/disable speech on the fly, or report state. `/tts off` also closes the audio device.
-- Speech starts only for the final answer, after the text has been printed. It is blocking, so the serial prompt returns when speaking finishes; long answers are capped at `TTS_MAX_CHARS` for audio only.
+- Speech starts only for the final answer. Serial waits for the text to finish printing, and Telegram waits for `sendMessage` to succeed; speech itself is blocking, and long answers are capped at `TTS_MAX_CHARS` for audio only. Telegram command/status replies and cron messages are text-only; only the LLM reply from a normal chat turn is spoken.
 - `deepseek_tts.py` is copied to the device with the other app files and is imported lazily on the first spoken reply, so a text-only boot does not allocate the audio buffer.
 
 ## Telegram Bot

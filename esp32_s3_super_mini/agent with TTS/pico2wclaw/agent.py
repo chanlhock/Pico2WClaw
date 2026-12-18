@@ -64,10 +64,15 @@ class Agent:
         self._wifi_cooldown_until_ms = 0
         self._wifi_down_since_ms = 0
 
-        # Serial CLI TTS (best-effort; text is always printed)
+        # Serial CLI and Telegram TTS (best-effort; text is always sent/printed)
         self.tts_enabled = getattr(config, "TTS_ENABLED", True)
         self._tts = None          # lazy DeepSeekTTS instance
         self._tts_failed = False
+        try:
+            import _thread
+            self._tts_lock = _thread.allocate_lock()
+        except Exception:
+            self._tts_lock = None
 
     # ------------------------------------------------------------------
     # WiFi recovery (non-blocking)
@@ -691,18 +696,67 @@ class Agent:
         low = text.lower()
         if low.startswith(("error:", "(no content)", "no response")):
             return
-        tts = self._tts_get()
-        if tts is None:
+
+        lock_owned = False
+        if self._tts_lock is not None:
+            self._tts_lock.acquire()
+            lock_owned = True
+        try:
+            tts = self._tts_get()
+            if tts is None:
+                return
+            print("[tts] speaking reply...")
+            if not tts.speak(text):
+                print("[tts] playback failed; serial reply stays text-only")
+                self._tts_failed = True
+                self._tts = None
+                try:
+                    tts.close()
+                except Exception:
+                    pass
+        finally:
+            if lock_owned:
+                try:
+                    self._tts_lock.release()
+                except Exception:
+                    pass
+
+    def _speak_telegram_reply(self, reply):
+        """Speak an LLM reply after its text has been sent to Telegram."""
+        if not self.tts_enabled:
             return
-        print("[tts] speaking reply...")
-        if not tts.speak(text):
-            print("[tts] playback failed; serial reply stays text-only")
-            self._tts_failed = True
-            self._tts = None
-            try:
-                tts.close()
-            except Exception:
-                pass
+        text = (reply or "").strip()
+        if len(text) < 2:
+            return
+        low = text.lower()
+        if low.startswith(("error:", "(no content)", "no response")):
+            return
+
+        lock_owned = False
+        if self._tts_lock is not None:
+            # Serial and Telegram share one speaker; wait for any in-progress
+            # serial reply rather than cutting it off or starting a second.
+            self._tts_lock.acquire()
+            lock_owned = True
+        try:
+            tts = self._tts_get()
+            if tts is None:
+                return
+            print("[tts] speaking Telegram reply...")
+            if not tts.speak(text):
+                print("[tts] playback failed; Telegram reply stays text-only")
+                self._tts_failed = True
+                self._tts = None
+                try:
+                    tts.close()
+                except Exception:
+                    pass
+        finally:
+            if lock_owned:
+                try:
+                    self._tts_lock.release()
+                except Exception:
+                    pass
 
     def _tts_toggle(self, arg):
         arg = (arg or "").strip().lower()
@@ -715,7 +769,7 @@ class Agent:
                 except Exception:
                     pass
                 self._tts = None
-            print("[tts] enabled — the next serial reply will be spoken")
+            print("[tts] enabled — the next reply will be spoken")
         elif arg in ("off", "0", "disable", "disabled"):
             self.tts_enabled = False
             if self._tts is not None:
@@ -724,7 +778,7 @@ class Agent:
                 except Exception:
                     pass
                 self._tts = None
-            print("[tts] disabled — serial replies will be text-only")
+            print("[tts] disabled — replies will be text-only")
         elif arg in ("status", ""):
             print("[tts] enabled:", self.tts_enabled,
                   "| initialized:", self._tts is not None,
@@ -972,6 +1026,7 @@ class Agent:
 
             print("[telegram] message from", chat_id, ":", text[:60])
             processed_any = True
+            speak_reply = False
             try:
                 if text == "/info":
                     from tools import device_info
@@ -1108,7 +1163,10 @@ class Agent:
                     reply = "History and memory cleared."
                 else:
                     reply = self.run_turn(text, source="telegram")
-                self.telegram_send(chat_id, reply)
+                    speak_reply = True
+                sent = self.telegram_send(chat_id, reply)
+                if sent and speak_reply:
+                    self._speak_telegram_reply(reply)
             except Exception as e:
                 self._prompt_printed = False
                 print("[telegram] handler error:", e)

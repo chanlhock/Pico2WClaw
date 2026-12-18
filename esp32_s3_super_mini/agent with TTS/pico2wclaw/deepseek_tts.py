@@ -5,7 +5,7 @@ This module is intentionally independent of agent.py so it can be tested on
 its own. It calls DeepSeek's /v1/tools/tts endpoint, receives 24 kHz 16-bit
 mono PCM, and writes it directly to the MAX98357A on GPIO 5/6/7.
 
-It does not implement Telegram or cron speech. Those are caller decisions.
+It has no Telegram or cron logic; `agent.py` decides when to call it, for serial CLI and Telegram LLM replies.
 """
 
 import json
@@ -380,7 +380,6 @@ class DeepSeekTTS:
             except Exception:
                 pass
             self.sock = None
-        self._audio_started = False
 
     def _build_request(self, text):
         body = {
@@ -526,8 +525,13 @@ class DeepSeekTTS:
                 self._connect()
                 self.sock.write(request)
 
+            self._audio_started = False
             if not self._read_and_play():
-                print("TTS: playback failed; retrying once with a fresh connection")
+                if self._audio_started:
+                    print("TTS: audio started before playback failure; not retrying")
+                    self._close_http()
+                    return False
+                print("TTS: playback failed before audio; retrying once with a fresh connection")
                 self._close_http()
                 self._connect()
                 try:
