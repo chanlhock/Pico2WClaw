@@ -1,12 +1,30 @@
-"""
-Cloud text-to-speech helper for Pico2WClaw on ESP32-S3.
-
-This module is intentionally independent of agent.py so it can be tested on
-its own. It calls DeepSeek's /v1/tools/tts endpoint, receives 24 kHz 16-bit
-mono PCM, and writes it directly to the MAX98357A on GPIO 5/6/7.
-
-It has no Telegram or cron logic; `agent.py` decides when to call it, for serial CLI and Telegram LLM replies.
-"""
+#######################################################################################
+# Python program for tiny MicroPython based Autonomous AI Agent in ESP32 S3 Super Mini
+#
+# Copyright (c) 2026 Bernard Chan
+# chanlhock@gmail.com
+#
+# Date           Author          Notes
+# 24/11/2026     Bernard Chan    Initial release
+# 15/12/2026     Bernard Chan    Ported from RPi Pico 2 W to ESP32 S3 Super Mini
+# 17/12/2026     Bernard Chan    Implemented Deekseek TTS for agent's LLM response
+#
+# Description: Cloud text-to-speech helper for Pico2WClaw on ESP32-S3.
+#              This module is intentionally independent of agent.py so it can be
+#              tested on its own.
+#              It calls DeepSeek's /v1/tools/tts endpoint, receives 24 kHz 16-bit
+#              mono PCM, and writes it directly to the MAX98357A on GPIO 5/6/7.
+#
+#              It has no Telegram or cron logic; `agent.py` decides when to call it,
+#              for serial CLI and Telegram LLM replies.
+#
+# deepseek_tts.py is licensed under the GNU General Public License v3.0
+# Permissions of this strong copyleft license are conditioned on making
+# available complete source code of licensed works and modifications,
+# which include larger works using a licensed work, under the same
+# license. Copyright and license notices must be preserved. Contributors
+# provide an express grant of patent rights.
+#######################################################################################
 
 import json
 import socket
