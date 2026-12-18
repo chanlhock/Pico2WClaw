@@ -458,38 +458,6 @@ class Agent:
             except Exception:
                 pass
 
-#     def disable_watchdog(self):
-#         """Disable the hardware watchdog and update config.py on the device."""
-#         import config as _cfg
-#         try:
-#             with open("/config.py", "r") as f:
-#                 lines = f.readlines()
-#             new_lines = []
-#             for line in lines:
-#                 if line.startswith("WATCHDOG_ENABLED"):
-#                     new_lines.append("WATCHDOG_ENABLED = False\n")
-#                 else:
-#                     new_lines.append(line)
-#             with open("/config.py", "w") as f:
-#                 f.writelines(new_lines)
-#         except Exception as e:
-#             print("[wdt] config update error:", e)
-#         config.WATCHDOG_ENABLED = False
-#         if getattr(config, "WDT", None) is not None:
-#             try:
-#                 config.WDT.deinit()
-#             except Exception:
-#                 pass
-#             config.WDT = None
-#         if getattr(config, "_wdt_timer", None) is not None:
-#             try:
-#                 config._wdt_timer.deinit()
-#             except Exception:
-#                 pass
-#             config._wdt_timer = None
-#         print("[wdt] watchdog disabled via /exit")
-
-
     def disable_watchdog(self):
         """Safely set WATCHDOG_ENABLED = False and reboot cleanly."""
         import os
@@ -1183,6 +1151,7 @@ class Agent:
                     speak_reply = True
                 sent = self.telegram_send(chat_id, reply)
                 if sent and speak_reply:
+                    print(f"\n{config.AGENT_NAME}: {reply}\n")
                     self._speak_telegram_reply(reply)
             except Exception as e:
                 self._prompt_printed = False

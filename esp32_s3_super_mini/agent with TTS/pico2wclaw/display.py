@@ -236,10 +236,10 @@ def clear():
 
 
 def show_text(line1="", line2="", line3="", line4=""):
-    """Update the persistent top 4 lines and clear the bottom region."""
+    """Update the persistent top 4 lines and don't clear the bottom region."""
     global _top_lines, _bottom_lines
     _top_lines = [str(line1), str(line2), str(line3), str(line4)]
-    _bottom_lines = ["", "", "", ""]
+    #_bottom_lines = ["", "", "", ""]
     _render()
 
 
