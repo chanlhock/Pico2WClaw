@@ -20,7 +20,6 @@
 # provide an express grant of patent rights.
 #######################################################################################
 
-
 import os
 import time
 import machine

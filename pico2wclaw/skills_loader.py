@@ -1,15 +1,30 @@
-"""
-skills_loader.py — Load and register Pico2WClaw skills from the skills/ directory.
-
-Skill contract (skills/<name>.py):
-    Optional SKILL_INSTR (str): instruction text for the LLM system prompt.
-    Optional TOOLS (dict): tool definitions to merge into TOOL_REGISTRY.
-
-TOOLS values must match the tool registry shape:
-    {"name": ..., "description": ..., "parameters": {...}, "callable": ...}
-
-MicroPython-compatible: no YAML parser, no stdlib-only, avoids heavy deps.
-"""
+##########################################################################################
+# Python program for tiny MicroPython based Autonomous AI Agent in Raspberry Pi Pico 2 W
+#
+# Copyright (c) 2026 Bernard Chan
+# chanlhock@gmail.com
+#
+# Date           Author          Notes
+# 24/11/2026     Bernard Chan    Initial release
+#
+# Description: Load and register Pico2WClaw skills from the skills/ directory.
+#
+#              Skill contract (skills/<name>.py):
+#                  Optional SKILL_INSTR (str): instruction text for the LLM system prompt.
+#                  Optional TOOLS (dict): tool definitions to merge into TOOL_REGISTRY.
+#
+#              TOOLS values must match the tool registry shape:
+#                  {"name": ..., "description": ..., "parameters": {...}, "callable": ...}
+#
+#              MicroPython-compatible: no YAML parser, no stdlib-only, avoids heavy deps.
+#
+# skills_loader.py is licensed under the GNU General Public License v3.0
+# Permissions of this strong copyleft license are conditioned on making
+# available complete source code of licensed works and modifications,
+# which include larger works using a licensed work, under the same
+# license. Copyright and license notices must be preserved. Contributors
+# provide an express grant of patent rights.
+##########################################################################################
 
 import os
 

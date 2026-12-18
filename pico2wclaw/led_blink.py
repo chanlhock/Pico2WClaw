@@ -1,12 +1,27 @@
-"""
-led_blink.py — Persistent onboard-LED blink helper for Raspberry Pi Pico 2 W.
-
-Uses Pin("LED") so it works through the CYW43 chip on Pico W / Pico 2 W.
-A module-scoped Timer keeps blinking even after exec_code() returns.
-
-Blink timing is guarded by a minimum-gap check so that occasional delayed
-timer callbacks cannot produce visible on-off spikes.
-"""
+##########################################################################################
+# Python program for tiny MicroPython based Autonomous AI Agent in Raspberry Pi Pico 2 W
+#
+# Copyright (c) 2026 Bernard Chan
+# chanlhock@gmail.com
+#
+# Date           Author          Notes
+# 24/11/2026     Bernard Chan    Initial release
+#
+# Description: Persistent onboard-LED blink helper for Raspberry Pi Pico 2 W.
+#
+#              Uses Pin("LED") so it works through the CYW43 chip on Pico W / Pico 2 W.
+#              A module-scoped Timer keeps blinking even after exec_code() returns.
+#
+#              Blink timing is guarded by a minimum-gap check so that occasional delayed
+#              timer callbacks cannot produce visible on-off spikes.
+#
+# led_blink.py is licensed under the GNU General Public License v3.0
+# Permissions of this strong copyleft license are conditioned on making
+# available complete source code of licensed works and modifications,
+# which include larger works using a licensed work, under the same
+# license. Copyright and license notices must be preserved. Contributors
+# provide an express grant of patent rights.
+##########################################################################################
 
 import machine
 import time

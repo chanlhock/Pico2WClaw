@@ -1,7 +1,23 @@
-"""
-agent.py — Core agent loop for Pico2WClaw.
-Implements a simplified OpenClaw-style agent: prompt → LLM → tools → answer.
-"""
+##########################################################################################
+# Python program for tiny MicroPython based Autonomous AI Agent in Raspberry Pi Pico 2 W
+#
+# Copyright (c) 2026 Bernard Chan
+# chanlhock@gmail.com
+#
+# Date           Author          Notes
+# 24/11/2026     Bernard Chan    Initial release
+#
+# Description: Core agent loop for Pico2WClaw.
+#              Implements a simplified OpenClaw-style agent:
+#                  prompt → LLM → tools → answer.
+#
+# agent.py is licensed under the GNU General Public License v3.0
+# Permissions of this strong copyleft license are conditioned on making
+# available complete source code of licensed works and modifications,
+# which include larger works using a licensed work, under the same
+# license. Copyright and license notices must be preserved. Contributors
+# provide an express grant of patent rights.
+##########################################################################################
 
 import json
 import sys

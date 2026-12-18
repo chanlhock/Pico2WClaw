@@ -1,4 +1,4 @@
-#######################################################################################
+##########################################################################################
 # Python program for tiny MicroPython based Autonomous AI Agent in Raspberry Pi Pico 2 W
 #
 # Copyright (c) 2026 Bernard Chan
@@ -8,8 +8,8 @@
 # 24/11/2026     Bernard Chan    Initial release
 #
 # Description: Boot script for Pico2WClaw on the Raspberry Pi Pico 2 W.
-#                 Runs on power-up / reset. Connects to WiFi and starts
-#                 the agent serial loop.
+#              Runs on power-up / reset. Connects to WiFi and starts
+#              the agent serial loop.
 #
 # boot2.py is licensed under the GNU General Public License v3.0
 # Permissions of this strong copyleft license are conditioned on making
@@ -17,7 +17,7 @@
 # which include larger works using a licensed work, under the same
 # license. Copyright and license notices must be preserved. Contributors
 # provide an express grant of patent rights.
-#########################################################################################
+##########################################################################################
 
 import os
 import time

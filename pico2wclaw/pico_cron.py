@@ -1,10 +1,25 @@
-"""
-pico_cron.py — Lightweight interval scheduler for Pico2WClaw.
-
-Persists jobs in /cron/jobs.txt using the same line-based format as pico_memory
-(no JSON, to stay MicroPython-safe). Runs only from the main loop (never from
-an ISR or background thread) so urequests/pin access stay safe.
-"""
+##########################################################################################
+# Python program for tiny MicroPython based Autonomous AI Agent in Raspberry Pi Pico 2 W
+#
+# Copyright (c) 2026 Bernard Chan
+# chanlhock@gmail.com
+#
+# Date           Author          Notes
+# 24/11/2026     Bernard Chan    Initial release
+#
+# Description: Lightweight interval scheduler for Pico2WClaw.
+#              Persists jobs in /cron/jobs.txt using the same line-based format as
+#              pico_memory (no JSON, to stay MicroPython-safe).
+#              Runs only from the main loop (never from
+#              an ISR or background thread) so urequests/pin access stay safe.
+#
+# pico_cron.py is licensed under the GNU General Public License v3.0
+# Permissions of this strong copyleft license are conditioned on making
+# available complete source code of licensed works and modifications,
+# which include larger works using a licensed work, under the same
+# license. Copyright and license notices must be preserved. Contributors
+# provide an express grant of patent rights.
+##########################################################################################
 
 import os
 import time
